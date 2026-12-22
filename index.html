@@ -58,67 +58,91 @@
     </aside>
   </main>
   <script>
-    const PRODUCTS = [
-      { id: "skmei-1", name: "Skmei Tactico Digital", price: 450 },
-      { id: "sanda-2", name: "Sanda Dual Sport", price: 520 },
-      { id: "naviforce-3", name: "Naviforce Cronografo", price: 680 }
-    ];
-    const WA = "525655253272";
-    const MP = "";
-    const cart = new Map();
-    const catalog = document.getElementById("catalog");
-    const cartItems = document.getElementById("cartItems");
-    const cartTotal = document.getElementById("cartTotal");
-    const orderForm = document.getElementById("orderForm");
-    const folioBox = document.getElementById("folioBox");
-    const actionsBox = document.getElementById("actionsBox");
+   <script>
+const PRODUCTS = [
+  {id:"skmei-1", name:"Skmei Tactico Digital", price:450},
+  {id:"sanda-2", name:"Sanda Dual Sport", price:520},
+  {id:"naviforce-3", name:"Naviforce Cronografo", price:680}
+];
 
-    const total = () => Array.from(cart.values()).reduce((s, i) => s + i.price * i.qty, 0);
+const WA = "525655253272";
+const MP = "";
+const cart = new Map();
 
-    window.addItem = (id) => {
-      const p = PRODUCTS.find((x) => x.id === id);
-      if (!p) return;
-      const c = cart.get(id);
-      if (c) c.qty += 1;
-      else cart.set(id, { ...p, qty: 1 });
-      renderCart();
-    };
+const catalog = document.getElementById("catalog");
+const cartItems = document.getElementById("cartItems");
+const cartTotal = document.getElementById("cartTotal");
+const orderForm = document.getElementById("orderForm");
+const folioBox = document.getElementById("folioBox");
+const actionsBox = document.getElementById("actionsBox");
 
-    function renderCatalog() {
-      catalog.innerHTML = PRODUCTS.map((p) =>
-         <article class="card"><strong>${p.name}</strong><div class="price">$${p.price} MXN</div><button type="button" onclick="addItem('${p.id}')">Agregar</button></article> 
-      ).join("");
-    }
+const total = () =>
+  Array.from(cart.values()).reduce((s,i) => s + i.price*i.qty, 0);
 
-    function renderCart() {
-      cartItems.innerHTML = cart.size
-        ? Array.from(cart.values()).map((i) =>  <div>${i.qty}x ${i.name} - $${i.price * i.qty}</div> ).join("")
-        : "<small>Sin relojes aun.</small>";
-      cartTotal.textContent = total();
-    }
+window.addItem = id => {
+  const p = PRODUCTS.find(x => x.id === id);
+  if (!p) return;
+  const c = cart.get(id);
+  c ? c.qty++ : cart.set(id,{...p,qty:1});
+  renderCart();
+};
 
-    orderForm.onsubmit = (e) => {
-      e.preventDefault();
-      if (!cart.size) {
-        alert("Agrega un reloj");
-        return;
-      }
-      const name = document.getElementById("name").value;
-      const phone = document.getElementById("phone").value;
-      const zone = document.getElementById("zone").value;
-      const addr = document.getElementById("addr").value;
-      const pay = document.getElementById("pay").value;
-      const folio = "TM-" + new Date().toISOString().slice(0, 10).replace(/-/g, "") + "-" + Math.floor(100 + Math.random() * 900);
-      const items = Array.from(cart.values()).map((i) =>  ${i.qty}x ${i.name} ).join(", ");
-      const msg = encodeURIComponent( Folio ${folio}: ${items} ($${total()} MXN) - ${name} (${phone}), ${zone}, ${addr}, ${pay} );
-      folioBox.textContent = "Folio: " + folio;
-      actionsBox.innerHTML =
-        (MP ? `<a class="btn" href="${MP}" target="_blank" rel="noopener">Mercado Pago</a> ` : "") +
-         <a class="btn" href="https://wa.me/${WA}?text=${msg}" target="_blank" rel="noopener">WhatsApp</a> ;
-    };
+function renderCatalog() {
+  catalog.innerHTML = PRODUCTS.map(p => `
+    <article class="card">
+      <strong>${p.name}</strong>
+      <div class="price">$${p.price} MXN</div>
+      <button type="button" onclick="addItem('${p.id}')">Agregar</button>
+    </article>
+  `).join("");
+}
 
-    renderCatalog();
-    renderCart();
+function renderCart() {
+  cartItems.innerHTML = cart.size
+    ? Array.from(cart.values()).map(i =>
+        `<div>${i.qty}x ${i.name} - $${i.price*i.qty}</div>`
+      ).join("")
+    : "<small>Sin relojes aun.</small>";
+
+  cartTotal.textContent = total();
+}
+
+orderForm.onsubmit = e => {
+  e.preventDefault();
+
+  if (!cart.size) {
+    alert("Agrega un reloj");
+    return;
+  }
+
+  const customerName = document.getElementById("name").value;
+  const phone = document.getElementById("phone").value;
+  const zone = document.getElementById("zone").value;
+  const addr = document.getElementById("addr").value;
+  const pay = document.getElementById("pay").value;
+
+  const folio = "TM-" +
+    new Date().toISOString().slice(0,10).replace(/-/g,"") +
+    "-" + Math.floor(100 + Math.random()*900);
+
+  const items = Array.from(cart.values())
+    .map(i => `${i.qty}x ${i.name}`)
+    .join(", ");
+
+  const msg = encodeURIComponent(
+    `Folio ${folio}: ${items} ($${total()} MXN) - ${customerName} (${phone}), ${zone}, ${addr}, ${pay}`
+  );
+
+  folioBox.textContent = "Folio: " + folio;
+
+  actionsBox.innerHTML =
+    (MP ? `<a class="btn" href="${MP}" target="_blank" rel="noopener">Mercado Pago</a> ` : "") +
+    `<a class="btn" href="https://wa.me/${WA}?text=${msg}" target="_blank" rel="noopener">WhatsApp</a>`;
+};
+
+renderCatalog();
+renderCart();
+</script>
   </script>
 </body>
 </html>
