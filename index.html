@@ -1,67 +1,266 @@
+
 <!doctype html>
 <html lang="es">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>ZonClok Tactico - Cancun</title>
+  <title>ZonClok Táctico - Cancún</title>
+
   <style>
-    body{margin:0;font-family:system-ui,sans-serif;background:#0c0f14;color:#f3f5f8}
-    header{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:16px 20px;background:#151a23;border-bottom:1px solid #262e3d}
-    .layout{display:grid;grid-template-columns:1fr 340px;gap:20px;max-width:1160px;margin:20px auto;padding:0 16px}
-    @media(max-width:860px){.layout{grid-template-columns:1fr}}
-    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
-    .card,.box{background:#151a23;border:1px solid #262e3d;border-radius:10px;padding:14px}
-    .price{color:#ff6a00;font-weight:700;margin:8px 0}
-    button,.btn{background:#ff6a00;color:#111;border:0;border-radius:8px;padding:10px 12px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block}
-    label{display:block;font-size:12px;color:#9aa4b2;margin-top:10px}
-    input,select{width:100%;padding:8px;margin-top:4px;border-radius:6px;border:1px solid #262e3d;background:#0c0f14;color:#f3f5f8}
-    .folio{margin-top:10px;color:#7ee787;font-size:13px}
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:system-ui,sans-serif;
+      background:#0c0f14;
+      color:#f3f5f8
+    }
+    header{
+      display:flex;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      gap:12px;
+      padding:16px 20px;
+      background:#151a23;
+      border-bottom:1px solid #262e3d
+    }
+    .layout{
+      display:grid;
+      grid-template-columns:1fr 330px;
+      gap:20px;
+      max-width:1200px;
+      margin:20px auto;
+      padding:0 16px
+    }
+    @media(max-width:850px){
+      .layout{grid-template-columns:1fr}
+    }
+    .toolbar{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-bottom:16px
+    }
+    .toolbar input{flex:1;min-width:180px}
+    input,select{
+      width:100%;
+      padding:10px;
+      margin-top:4px;
+      border-radius:6px;
+      border:1px solid #262e3d;
+      background:#0c0f14;
+      color:#f3f5f8
+    }
+    button,.btn{
+      background:#ff6a00;
+      color:#111;
+      border:0;
+      border-radius:8px;
+      padding:10px 14px;
+      font-weight:700;
+      cursor:pointer;
+      text-decoration:none;
+      display:inline-block
+    }
+    button.secondary{
+      background:#252d3a;
+      color:#f3f5f8
+    }
+    .filters{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-bottom:18px
+    }
+    .filters button.active{background:#ff6a00;color:#111}
+    .filters button:not(.active){background:#252d3a;color:#fff}
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(210px,1fr));
+      gap:14px
+    }
+    .card,.box,.detail{
+      background:#151a23;
+      border:1px solid #262e3d;
+      border-radius:10px;
+      padding:14px
+    }
+    .product-image{
+      width:100%;
+      height:190px;
+      object-fit:contain;
+      background:#fff;
+      border-radius:8px;
+      cursor:pointer
+    }
+    .brand{
+      color:#9aa4b2;
+      font-size:12px;
+      margin-top:10px
+    }
+    .price{
+      color:#ff6a00;
+      font-weight:700;
+      margin:8px 0
+    }
+    .card h3{margin:8px 0 0;font-size:17px}
+    .card-actions{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-top:10px
+    }
+    .detail{
+      margin-top:20px;
+      display:none
+    }
+    .detail-content{
+      display:grid;
+      grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+      gap:20px
+    }
+    .detail img{
+      width:100%;
+      max-height:350px;
+      object-fit:contain;
+      background:#fff;
+      border-radius:8px
+    }
+    @media(max-width:600px){
+      .detail-content{grid-template-columns:1fr}
+    }
+    label{
+      display:block;
+      font-size:12px;
+      color:#9aa4b2;
+      margin-top:10px
+    }
+    .folio{
+      margin-top:10px;
+      color:#7ee787;
+      font-size:13px
+    }
+    .muted{color:#9aa4b2;font-size:13px}
+    .empty{color:#9aa4b2;padding:20px 0}
   </style>
 </head>
+
 <body>
-  <header>
-    <strong>ZONCLOK TACTICO · CANCUN</strong>
-    <span>Ventas WA: 56 55 25 32 72 · Soporte: 56 60 21 30 32</span>
-  </header>
-  <main class="layout">
-    <section>
-      <h2>Catalogo de Relojes</h2>
-      <div id="catalog" class="grid"></div>
+
+<header>
+  <strong>ZONCLOK TÁCTICO · CANCÚN</strong>
+  <span>Ventas WA: 56 55 25 32 72 · Soporte: 56 60 21 30 32</span>
+</header>
+
+<main class="layout">
+
+  <section>
+    <h2>Catálogo de relojes</h2>
+    <p class="muted">Encuentra tu próximo reloj táctico.</p>
+
+    <div class="toolbar">
+      <input id="search" type="search"
+        placeholder="Buscar por marca o modelo, por ejemplo 1155B">
+    </div>
+
+    <div class="filters">
+      <button class="active" data-brand="Todas">Todos</button>
+      <button data-brand="SKMEI">SKMEI</button>
+      <button data-brand="SANDA">SANDA</button>
+      <button data-brand="NAVIFORCE">NAVIFORCE</button>
+    </div>
+
+    <div id="catalog" class="grid"></div>
+
+    <section id="productDetail" class="detail">
+      <button class="secondary" id="closeDetail">← Volver al catálogo</button>
+      <div id="detailContent"></div>
     </section>
-    <aside class="box">
-      <h3>Carrito y Entrega en Cancun</h3>
-      <div id="cartItems"></div>
-      <p>Total: $<span id="cartTotal">0</span> MXN</p>
-      <form id="orderForm">
-        <label>Nombre<input id="name" required placeholder="Carlos Mendez" /></label>
-        <label>Telefono<input id="phone" required placeholder="9981234567" /></label>
-        <label>Zona
-          <select id="zone">
-            <option>Centro / SM</option>
-            <option>Zona Hotelera</option>
-            <option>Region 90-100</option>
-            <option>SM 200+</option>
-          </select>
-        </label>
-        <label>Direccion<input id="addr" required placeholder="Calle, numero, referencia" /></label>
-        <label>Pago
+  </section>
+
+  <aside class="box">
+    <h3>Carrito y entrega en Cancún</h3>
+    <div id="cartItems"></div>
+
+    <p>Total: $<strong id="cartTotal">0</strong> MXN</p>
+
+    <form id="orderForm">
+      <label>Nombre
+        <input id="name" required placeholder="Carlos Méndez">
+      </label>
+
+      <label>Teléfono
+        <input id="phone" required placeholder="9981234567">
+      </label>
+
+      <label>Zona
+        <select id="zone">
+          <option>Centro / SM</option>
+          <option>Zona Hotelera</option>
+          <option>Región 90-100</option>
+          <option>SM 200+</option>
+        </select>
+      </label>
+
+      <label>Dirección
+        <input id="addr" required placeholder="Calle, número, referencia">
+      </label>
+
+      <label>Pago
         <select id="pay">
-  <option value="Mercado Pago">Tarjeta de débito / crédito</option>
-  <option value="WhatsApp / Transferencia">WhatsApp / Transferencia</option>
-</select>
-        </label>
-        <br />
-        <button type="submit" style="width:100%">Generar folio</button>
-      </form>
-      <div id="folioBox" class="folio"></div>
-      <div id="actionsBox" style="margin-top:10px"></div>
-    </aside>
-  </main>
- <script>
+          <option value="Mercado Pago">Tarjeta de débito / crédito</option>
+          <option value="WhatsApp / Transferencia">WhatsApp / Transferencia</option>
+        </select>
+      </label>
+
+      <br><br>
+      <button type="submit" style="width:100%">
+        Generar folio
+      </button>
+    </form>
+
+    <div id="folioBox" class="folio"></div>
+    <div id="actionsBox" style="margin-top:10px"></div>
+  </aside>
+
+</main>
+
+<script>
 const PRODUCTS = [
-  {id:"skmei-1", name:"Skmei Tactico Digital", price:450},
-  {id:"sanda-2", name:"Sanda Dual Sport", price:520},
-  {id:"naviforce-3", name:"Naviforce Cronografo", price:680}
+  {
+    id:"skmei-1155b",
+    brand:"SKMEI",
+    model:"1155B",
+    name:"SKMEI 1155B Táctico Digital",
+    price:450,
+    description:"Reloj digital de estilo deportivo y táctico. Producto de muestra para ZonClok.",
+    features:[
+      "Diseño deportivo",
+      "Pantalla digital",
+      "Estilo táctico",
+      "Modelo de demostración"
+    ],
+    image:"https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=700"
+  },
+  {
+    id:"sanda-2",
+    brand:"SANDA",
+    model:"Modelo de prueba",
+    name:"SANDA Dual Sport",
+    price:520,
+    description:"Producto de demostración. Próximamente agregaremos sus características.",
+    features:["Diseño deportivo","Modelo de muestra"],
+    image:"https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=700"
+  },
+  {
+    id:"naviforce-3",
+    brand:"NAVIFORCE",
+    model:"Modelo de prueba",
+    name:"NAVIFORCE Cronógrafo",
+    price:680,
+    description:"Producto de demostración. Próximamente agregaremos sus características.",
+    features:["Diseño elegante","Modelo de muestra"],
+    image:"https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=700"
+  }
 ];
 
 const WA = "525655253272";
@@ -71,46 +270,140 @@ const cart = new Map();
 const catalog = document.getElementById("catalog");
 const cartItems = document.getElementById("cartItems");
 const cartTotal = document.getElementById("cartTotal");
-const orderForm = document.getElementById("orderForm");
+const search = document.getElementById("search");
+const productDetail = document.getElementById("productDetail");
+const detailContent = document.getElementById("detailContent");
 const folioBox = document.getElementById("folioBox");
 const actionsBox = document.getElementById("actionsBox");
 
+let selectedBrand = "Todas";
+
 const total = () =>
-  Array.from(cart.values()).reduce((s,i) => s + i.price*i.qty, 0);
+  Array.from(cart.values()).reduce(
+    (sum,item) => sum + item.price * item.qty,0
+  );
 
-window.addItem = id => {
-  const p = PRODUCTS.find(x => x.id === id);
-  if (!p) return;
-  const c = cart.get(id);
-  c ? c.qty++ : cart.set(id,{...p,qty:1});
-  renderCart();
-};
+function renderCatalog(){
+  const term = search.value.trim().toLowerCase();
 
-function renderCatalog() {
-  catalog.innerHTML = PRODUCTS.map(p => `
+  const filtered = PRODUCTS.filter(p => {
+    const matchesBrand =
+      selectedBrand === "Todas" || p.brand === selectedBrand;
+
+    const matchesSearch =
+      (p.name + " " + p.brand + " " + p.model)
+        .toLowerCase().includes(term);
+
+    return matchesBrand && matchesSearch;
+  });
+
+  if(!filtered.length){
+    catalog.innerHTML = '<p class="empty">No encontramos relojes con esa búsqueda.</p>';
+    return;
+  }
+
+  catalog.innerHTML = filtered.map(p => `
     <article class="card">
-      <strong>${p.name}</strong>
+      <img class="product-image"
+        src="${p.image}"
+        alt="${p.name}"
+        onclick="showProduct('${p.id}')">
+
+      <div class="brand">${p.brand} · ${p.model}</div>
+      <h3>${p.name}</h3>
       <div class="price">$${p.price} MXN</div>
-      <button type="button" onclick="addItem('${p.id}')">Agregar</button>
+
+      <div class="card-actions">
+        <button type="button" onclick="showProduct('${p.id}')">
+          Ver detalles
+        </button>
+        <button type="button" class="secondary"
+          onclick="addItem('${p.id}')">
+          Agregar
+        </button>
+      </div>
     </article>
   `).join("");
 }
 
-function renderCart() {
+window.showProduct = id => {
+  const p = PRODUCTS.find(x => x.id === id);
+  if(!p) return;
+
+  detailContent.innerHTML = `
+    <div class="detail-content">
+      <img src="${p.image}" alt="${p.name}">
+      <div>
+        <p class="brand">${p.brand} · ${p.model}</p>
+        <h2>${p.name}</h2>
+        <div class="price">$${p.price} MXN</div>
+        <p>${p.description}</p>
+        <h4>Características</h4>
+        <ul>${p.features.map(f => `<li>${f}</li>`).join("")}</ul>
+        <p class="muted">Existencia y garantía: por confirmar.</p>
+        <button type="button" onclick="addItem('${p.id}')">
+          Agregar al carrito
+        </button>
+      </div>
+    </div>
+  `;
+
+  productDetail.style.display = "block";
+  productDetail.scrollIntoView({behavior:"smooth"});
+};
+
+document.getElementById("closeDetail").onclick = () => {
+  productDetail.style.display = "none";
+};
+
+window.addItem = id => {
+  const p = PRODUCTS.find(x => x.id === id);
+  if(!p) return;
+
+  const current = cart.get(id);
+  current ? current.qty++ : cart.set(id,{...p,qty:1});
+
+  renderCart();
+};
+
+function renderCart(){
   cartItems.innerHTML = cart.size
-    ? Array.from(cart.values()).map(i =>
-        `<div>${i.qty}x ${i.name} - $${i.price*i.qty}</div>`
-      ).join("")
-    : "<small>Sin relojes aun.</small>";
+    ? Array.from(cart.values()).map(i => `
+        <div style="margin-bottom:10px">
+          ${i.qty}x ${i.name}
+          <br>$${i.price * i.qty} MXN
+          <button type="button" class="secondary"
+            onclick="removeItem('${i.id}')">Quitar</button>
+        </div>
+      `).join("")
+    : "<small>Sin relojes aún.</small>";
 
   cartTotal.textContent = total();
 }
 
-orderForm.onsubmit = e => {
+window.removeItem = id => {
+  cart.delete(id);
+  renderCart();
+};
+
+document.querySelectorAll(".filters button").forEach(button => {
+  button.addEventListener("click",() => {
+    selectedBrand = button.dataset.brand;
+
+    document.querySelectorAll(".filters button")
+      .forEach(b => b.classList.toggle("active",b === button));
+
+    renderCatalog();
+  });
+});
+
+search.addEventListener("input",renderCatalog);
+
+document.getElementById("orderForm").onsubmit = e => {
   e.preventDefault();
 
-  if (!cart.size) {
-    alert("Agrega un reloj");
+  if(!cart.size){
+    alert("Agrega un reloj al carrito.");
     return;
   }
 
@@ -120,7 +413,7 @@ orderForm.onsubmit = e => {
   const addr = document.getElementById("addr").value;
   const pay = document.getElementById("pay").value;
 
-  const folio = "TM-" +
+  const folio = "ZC-" +
     new Date().toISOString().slice(0,10).replace(/-/g,"") +
     "-" + Math.floor(100 + Math.random()*900);
 
@@ -135,12 +428,14 @@ orderForm.onsubmit = e => {
   folioBox.textContent = "Folio: " + folio;
 
   actionsBox.innerHTML =
-    (MP ? `<a class="btn" href="${MP}" target="_blank" rel="noopener">Mercado Pago</a> ` : "") +
-    `<a class="btn" href="https://wa.me/${WA}?text=${msg}" target="_blank" rel="noopener">WhatsApp</a>`;
+    (MP ? `<a class="btn" href="${MP}" target="_blank" rel="noopener">Tarjeta</a> ` : "") +
+    `<a class="btn" href="https://wa.me/${WA}?text=${msg}" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a>`;
 };
 
 renderCatalog();
 renderCart();
 </script>
+
 </body>
 </html>
+
