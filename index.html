@@ -8,12 +8,14 @@
 
   <style>
     *{box-sizing:border-box}
+
     body{
       margin:0;
       font-family:system-ui,sans-serif;
       background:#0c0f14;
       color:#f3f5f8
     }
+
     header{
       display:flex;
       justify-content:space-between;
@@ -23,33 +25,45 @@
       background:#151a23;
       border-bottom:1px solid #262e3d
     }
+
     .layout{
       display:grid;
-      grid-template-columns:1fr 330px;
+      grid-template-columns:1fr 350px;
       gap:20px;
       max-width:1200px;
       margin:20px auto;
       padding:0 16px
     }
+
     @media(max-width:850px){
       .layout{grid-template-columns:1fr}
     }
+
     .toolbar{
       display:flex;
       flex-wrap:wrap;
       gap:10px;
       margin-bottom:16px
     }
+
     .toolbar input{flex:1;min-width:180px}
+
     input,select{
       width:100%;
-      padding:10px;
-      margin-top:4px;
+      padding:11px;
+      margin-top:5px;
       border-radius:6px;
       border:1px solid #262e3d;
       background:#0c0f14;
-      color:#f3f5f8
+      color:#f3f5f8;
+      font:inherit
     }
+
+    input:focus,select:focus{
+      outline:2px solid #ff6a00;
+      border-color:#ff6a00
+    }
+
     button,.btn{
       background:#ff6a00;
       color:#111;
@@ -61,29 +75,42 @@
       text-decoration:none;
       display:inline-block
     }
+
     button.secondary{
       background:#252d3a;
       color:#f3f5f8
     }
+
     .filters{
       display:flex;
       flex-wrap:wrap;
       gap:8px;
       margin-bottom:18px
     }
-    .filters button.active{background:#ff6a00;color:#111}
-    .filters button:not(.active){background:#252d3a;color:#fff}
+
+    .filters button.active{
+      background:#ff6a00;
+      color:#111
+    }
+
+    .filters button:not(.active){
+      background:#252d3a;
+      color:#fff
+    }
+
     .grid{
       display:grid;
       grid-template-columns:repeat(auto-fill,minmax(210px,1fr));
       gap:14px
     }
+
     .card,.box,.detail{
       background:#151a23;
       border:1px solid #262e3d;
       border-radius:10px;
       padding:14px
     }
+
     .product-image{
       width:100%;
       height:190px;
@@ -92,32 +119,42 @@
       border-radius:8px;
       cursor:pointer
     }
+
     .brand{
       color:#9aa4b2;
       font-size:12px;
       margin-top:10px
     }
+
     .price{
       color:#ff6a00;
       font-weight:700;
       margin:8px 0
     }
-    .card h3{margin:8px 0 0;font-size:17px}
+
+    .card h3{
+      margin:8px 0 0;
+      font-size:17px
+    }
+
     .card-actions{
       display:flex;
       flex-wrap:wrap;
       gap:8px;
       margin-top:10px
     }
+
     .detail{
       margin-top:20px;
       display:none
     }
+
     .detail-content{
       display:grid;
-      grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+      grid-template-columns:minmax(0,1fr) minmax(0,1fr);
       gap:20px
     }
+
     .detail img{
       width:100%;
       max-height:350px;
@@ -125,22 +162,60 @@
       background:#fff;
       border-radius:8px
     }
+
     @media(max-width:600px){
       .detail-content{grid-template-columns:1fr}
     }
+
     label{
       display:block;
       font-size:12px;
       color:#9aa4b2;
-      margin-top:10px
+      margin-top:12px
     }
+
     .folio{
       margin-top:10px;
       color:#7ee787;
       font-size:13px
     }
-    .muted{color:#9aa4b2;font-size:13px}
-    .empty{color:#9aa4b2;padding:20px 0}
+
+    .muted{
+      color:#9aa4b2;
+      font-size:13px
+    }
+
+    .empty{
+      color:#9aa4b2;
+      padding:20px 0
+    }
+
+    .address-help{
+      color:#9aa4b2;
+      font-size:11px;
+      margin-top:5px
+    }
+
+    .address-fields{
+      display:none;
+      margin-top:12px;
+      padding-top:10px;
+      border-top:1px solid #262e3d
+    }
+
+    .address-fields.visible{
+      display:block
+    }
+
+    .two-columns{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px
+    }
+
+    @media(max-width:380px){
+      .two-columns{grid-template-columns:1fr}
+    }
   </style>
 </head>
 
@@ -172,38 +247,95 @@
     <div id="catalog" class="grid"></div>
 
     <section id="productDetail" class="detail">
-      <button class="secondary" id="closeDetail">← Volver al catálogo</button>
+      <button type="button" class="secondary" id="closeDetail">
+        ← Volver al catálogo
+      </button>
       <div id="detailContent"></div>
     </section>
   </section>
 
   <aside class="box">
     <h3>Carrito y entrega en Cancún</h3>
+
     <div id="cartItems"></div>
 
     <p>Total: $<strong id="cartTotal">0</strong> MXN</p>
 
     <form id="orderForm">
-      <label>Nombre
+
+      <label>Nombre completo
         <input id="name" required placeholder="Carlos Méndez">
       </label>
 
-      <label>Teléfono
-        <input id="phone" required placeholder="9981234567">
+      <label>Teléfono / WhatsApp
+        <input id="phone" type="tel" required
+          inputmode="numeric" maxlength="10"
+          pattern="[0-9]{10}" placeholder="9981234567">
       </label>
 
-      <label>Zona
-        <select id="zone">
-          <option>Centro / SM</option>
-          <option>Zona Hotelera</option>
-          <option>Región 90-100</option>
-          <option>SM 200+</option>
-        </select>
-      </label>
+      <div class="address-fields" id="addressFields">
 
-      <label>Dirección
-        <input id="addr" required placeholder="Calle, número, referencia">
-      </label>
+        <h4>Dirección de entrega</h4>
+
+        <label>Calle
+          <input id="street" required list="streetOptions"
+            placeholder="Ej. Nombre de tu calle"
+            autocomplete="street-address">
+          <datalist id="streetOptions"></datalist>
+        </label>
+
+        <label>Supermanzana, colonia o fraccionamiento
+          <input id="neighborhood" required
+            list="neighborhoodOptions"
+            placeholder="Escribe o selecciona tu ubicación">
+          <datalist id="neighborhoodOptions"></datalist>
+          <div class="address-help">
+            Si tu ubicación no aparece, puedes escribirla manualmente.
+          </div>
+        </label>
+
+        <div class="two-columns">
+
+          <label>Número exterior
+            <input id="extNumber" required
+              placeholder="Ej. 125">
+          </label>
+
+          <label>Número interior (opcional)
+            <input id="intNumber"
+              placeholder="Ej. 4">
+          </label>
+
+        </div>
+
+        <label>Entre calles / cruzamientos
+          <input id="crossStreets"
+            placeholder="Entre calle A y calle B">
+        </label>
+
+        <label>Código postal
+          <input id="postalCode" required
+            inputmode="numeric" maxlength="5"
+            pattern="[0-9]{5}" placeholder="Ej. 77500">
+        </label>
+
+        <label>Zona de entrega
+          <select id="zone" required>
+            <option value="">Selecciona tu zona</option>
+            <option>Centro / SM</option>
+            <option>Zona Hotelera</option>
+            <option>Región 90-100</option>
+            <option>SM 200+</option>
+            <option>Otra zona</option>
+          </select>
+        </label>
+
+        <label>Referencias adicionales (opcional)
+          <input id="references"
+            placeholder="Color de casa, portón o negocio cercano">
+        </label>
+
+      </div>
 
       <label>Pago
         <select id="pay">
@@ -213,9 +345,11 @@
       </label>
 
       <br><br>
+
       <button type="submit" style="width:100%">
         Generar folio
       </button>
+
     </form>
 
     <div id="folioBox" class="folio"></div>
@@ -278,6 +412,77 @@ const actionsBox = document.getElementById("actionsBox");
 
 let selectedBrand = "Todas";
 
+// Sugerencias de demostración.
+// Las relaciones geográficas deben verificarse antes de ampliarlas.
+const ADDRESS_SUGGESTIONS = {
+  "playa regatas": {
+    streets: ["Playa Regatas"],
+    neighborhoods: ["SM 29", "SM 30", "SM 31"]
+  }
+};
+
+const addressFields = document.getElementById("addressFields");
+const streetInput = document.getElementById("street");
+const neighborhoodInput = document.getElementById("neighborhood");
+const streetOptions = document.getElementById("streetOptions");
+const neighborhoodOptions = document.getElementById("neighborhoodOptions");
+const zoneInput = document.getElementById("zone");
+
+function normalizeText(value){
+  return value
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g,"")
+    .trim();
+}
+
+// Mostrar los campos de domicilio cuando el cliente empieza a escribir.
+function showAddressFields(){
+  addressFields.classList.add("visible");
+}
+
+document.getElementById("phone").addEventListener("input",showAddressFields);
+
+// Actualizar sugerencias al escribir la calle.
+streetInput.addEventListener("input",() => {
+  showAddressFields();
+
+  const street = normalizeText(streetInput.value);
+  const match = ADDRESS_SUGGESTIONS[street];
+
+  streetOptions.innerHTML = "";
+  neighborhoodOptions.innerHTML = "";
+
+  if(match){
+    match.streets.forEach(value => {
+      const option = document.createElement("option");
+      option.value = value;
+      streetOptions.appendChild(option);
+    });
+
+    match.neighborhoods.forEach(value => {
+      const option = document.createElement("option");
+      option.value = value;
+      neighborhoodOptions.appendChild(option);
+    });
+  }
+});
+
+// La zona se habilita cuando el cliente introduce calle o colonia.
+function checkAddressForZone(){
+  if(
+    streetInput.value.trim() ||
+    neighborhoodInput.value.trim()
+  ){
+    showAddressFields();
+  }
+}
+
+neighborhoodInput.addEventListener("input",checkAddressForZone);
+
+// También mostrar el domicilio si el cliente entra directamente a ese campo.
+document.getElementById("extNumber").addEventListener("focus",showAddressFields);
+
 const total = () =>
   Array.from(cart.values()).reduce(
     (sum,item) => sum + item.price * item.qty,0
@@ -298,7 +503,8 @@ function renderCatalog(){
   });
 
   if(!filtered.length){
-    catalog.innerHTML = '<p class="empty">No encontramos relojes con esa búsqueda.</p>';
+    catalog.innerHTML =
+      '<p class="empty">No encontramos relojes con esa búsqueda.</p>';
     return;
   }
 
@@ -317,6 +523,7 @@ function renderCatalog(){
         <button type="button" onclick="showProduct('${p.id}')">
           Ver detalles
         </button>
+
         <button type="button" class="secondary"
           onclick="addItem('${p.id}')">
           Agregar
@@ -333,6 +540,7 @@ window.showProduct = id => {
   detailContent.innerHTML = `
     <div class="detail-content">
       <img src="${p.image}" alt="${p.name}">
+
       <div>
         <p class="brand">${p.brand} · ${p.model}</p>
         <h2>${p.name}</h2>
@@ -341,6 +549,7 @@ window.showProduct = id => {
         <h4>Características</h4>
         <ul>${p.features.map(f => `<li>${f}</li>`).join("")}</ul>
         <p class="muted">Existencia y garantía: por confirmar.</p>
+
         <button type="button" onclick="addItem('${p.id}')">
           Agregar al carrito
         </button>
@@ -372,8 +581,11 @@ function renderCart(){
         <div style="margin-bottom:10px">
           ${i.qty}x ${i.name}
           <br>$${i.price * i.qty} MXN
+
           <button type="button" class="secondary"
-            onclick="removeItem('${i.id}')">Quitar</button>
+            onclick="removeItem('${i.id}')">
+            Quitar
+          </button>
         </div>
       `).join("")
     : "<small>Sin relojes aún.</small>";
@@ -407,11 +619,28 @@ document.getElementById("orderForm").onsubmit = e => {
     return;
   }
 
-  const customerName = document.getElementById("name").value;
-  const phone = document.getElementById("phone").value;
-  const zone = document.getElementById("zone").value;
-  const addr = document.getElementById("addr").value;
+  const customerName = document.getElementById("name").value.trim();
+  const phone = document.getElementById("phone").value.trim();
+  const street = streetInput.value.trim();
+  const neighborhood = neighborhoodInput.value.trim();
+  const extNumber = document.getElementById("extNumber").value.trim();
+  const intNumber = document.getElementById("intNumber").value.trim();
+  const crossStreets = document.getElementById("crossStreets").value.trim();
+  const postalCode = document.getElementById("postalCode").value.trim();
+  const zone = zoneInput.value;
+  const references = document.getElementById("references").value.trim();
   const pay = document.getElementById("pay").value;
+
+  const address = [
+    `Calle: ${street}`,
+    `SM/Colonia: ${neighborhood}`,
+    `Número exterior: ${extNumber}`,
+    intNumber ? `Número interior: ${intNumber}` : "",
+    crossStreets ? `Entre calles: ${crossStreets}` : "",
+    `Código postal: ${postalCode}`,
+    `Zona: ${zone}`,
+    references ? `Referencias: ${references}` : ""
+  ].filter(Boolean).join(", ");
 
   const folio = "ZC-" +
     new Date().toISOString().slice(0,10).replace(/-/g,"") +
@@ -422,7 +651,7 @@ document.getElementById("orderForm").onsubmit = e => {
     .join(", ");
 
   const msg = encodeURIComponent(
-    `Folio ${folio}: ${items} ($${total()} MXN) - ${customerName} (${phone}), ${zone}, ${addr}, ${pay}`
+    `Folio ${folio}: ${items} ($${total()} MXN) - Cliente: ${customerName} - Teléfono: ${phone} - Domicilio: ${address} - Pago: ${pay}`
   );
 
   folioBox.textContent = "Folio: " + folio;
@@ -438,4 +667,5 @@ renderCart();
 
 </body>
 </html>
+
 
