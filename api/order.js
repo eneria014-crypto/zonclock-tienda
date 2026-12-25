@@ -1,3 +1,4 @@
+
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({
@@ -16,10 +17,15 @@ export default async function handler(req, res) {
       });
     }
 
+    if (!process.env.ZONCLOK_URL || !process.env.ZONCLOK_TOKEN) {
+      throw new Error("Falta configurar ZONCLOK_URL o ZONCLOK_TOKEN");
+    }
+
     const respuesta = await fetch(process.env.ZONCLOK_URL, {
       method: "POST",
       headers: {
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
+        "Accept": "application/json"
       },
       body: JSON.stringify({
         token: process.env.ZONCLOK_TOKEN,
@@ -27,10 +33,24 @@ export default async function handler(req, res) {
       })
     });
 
-    const resultado = await respuesta.json();
+    const texto = await respuesta.text();
+
+    console.log("Respuesta de Google:", {
+      status: respuesta.status,
+      contentType: respuesta.headers.get("content-type"),
+      respuesta: texto.substring(0, 1000)
+    });
+
+    let resultado;
+
+    try {
+      resultado = JSON.parse(texto);
+    } catch {
+      throw new Error("Google no respondió con JSON. Revisar Runtime Logs.");
+    }
 
     if (!respuesta.ok || !resultado.ok) {
-      throw new Error(resultado.error || "No se pudo guardar el pedido");
+      throw new Error(resultado.error || "Google no pudo guardar el pedido");
     }
 
     return res.status(200).json({
@@ -39,11 +59,11 @@ export default async function handler(req, res) {
     });
 
   } catch (error) {
-    console.error("Error al guardar pedido:", error);
+    console.error("ERROR REAL AL GUARDAR PEDIDO:", error);
 
     return res.status(500).json({
       ok: false,
-      error: "No se pudo registrar el pedido"
+      error: error.message
     });
   }
 }
