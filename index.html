@@ -611,10 +611,11 @@ document.querySelectorAll(".filters button").forEach(button => {
 
 search.addEventListener("input",renderCatalog);
 
-document.getElementById("orderForm").onsubmit = e => {
+
+document.getElementById("orderForm").onsubmit = async e => {
   e.preventDefault();
 
-  if(!cart.size){
+  if (!cart.size) {
     alert("Agrega un reloj al carrito.");
     return;
   }
@@ -642,23 +643,84 @@ document.getElementById("orderForm").onsubmit = e => {
     references ? `Referencias: ${references}` : ""
   ].filter(Boolean).join(", ");
 
-  const folio = "ZC-" +
-    new Date().toISOString().slice(0,10).replace(/-/g,"") +
-    "-" + Math.floor(100 + Math.random()*900);
+ const partesFecha = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "America/Cancun",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit"
+}).formatToParts(new Date());
 
-  const items = Array.from(cart.values())
-    .map(i => `${i.qty}x ${i.name}`)
-    .join(", ");
+const fechaCancun =
+  partesFecha.find(p => p.type === "year").value +
+  partesFecha.find(p => p.type === "month").value +
+  partesFecha.find(p => p.type === "day").value;
 
-  const msg = encodeURIComponent(
-    `Folio ${folio}: ${items} ($${total()} MXN) - Cliente: ${customerName} - Teléfono: ${phone} - Domicilio: ${address} - Pago: ${pay}`
-  );
+const folio = "ZC-" + fechaCancun +
+  "-" + Math.floor(100 + Math.random() * 900);
 
-  folioBox.textContent = "Folio: " + folio;
+  const pedido = {
+    folio,
+    nombre: customerName,
+    telefono: phone,
+    calle: street,
+    supermanzana: neighborhood,
+    numeroExterior: extNumber,
+    numeroInterior: intNumber,
+    codigoPostal: postalCode,
+    zona: zone,
+    referencias: [
+      crossStreets ? `Entre calles: ${crossStreets}` : "",
+      references
+    ].filter(Boolean).join(" | "),
+    formaPago: pay,
+    items: Array.from(cart.values()).map(i => ({
+      nombre: i.name,
+      modelo: i.model,
+      cantidad: i.qty,
+      precio: i.price
+    }))
+  };
 
-  actionsBox.innerHTML =
-    (MP ? `<a class="btn" href="${MP}" target="_blank" rel="noopener">Tarjeta</a> ` : "") +
-    `<a class="btn" href="https://wa.me/${WA}?text=${msg}" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a>`;
+  const submitButton = e.submitter;
+  if (submitButton) submitButton.disabled = true;
+
+  try {
+    const respuesta = await fetch("/api/order", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(pedido)
+    });
+
+    const resultado = await respuesta.json();
+
+    if (!respuesta.ok || !resultado.ok) {
+      throw new Error(resultado.error || "No se pudo registrar el pedido.");
+    }
+
+    const items = Array.from(cart.values())
+      .map(i => `${i.qty}x ${i.name}`)
+      .join(", ");
+
+    const msg = encodeURIComponent(
+      `Folio ${folio}: ${items} ($${total()} MXN) - Cliente: ${customerName} - Teléfono: ${phone} - Domicilio: ${address} - Pago: ${pay}`
+    );
+
+    folioBox.textContent = "Folio: " + folio;
+
+    actionsBox.innerHTML =
+      (MP ? `<a class="btn" href="${MP}" target="_blank" rel="noopener">Tarjeta</a> ` : "") +
+      `<a class="btn" href="https://wa.me/${WA}?text=${msg}" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a>`;
+
+    alert("¡Pedido registrado correctamente! Folio: " + folio);
+
+  } catch (error) {
+    console.error("Error al registrar pedido:", error);
+    alert("No se pudo registrar el pedido. No se ha enviado a WhatsApp. Intenta nuevamente.");
+  } finally {
+    if (submitButton) submitButton.disabled = false;
+  }
 };
 
 renderCatalog();
